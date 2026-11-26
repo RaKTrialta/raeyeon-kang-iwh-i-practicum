@@ -10,10 +10,25 @@ app.use(express.json());
 
 dotenv.config();
 const PRIVATE_APP_ACCESS = process.env.PRIVATE_APP_ACCESS;
+const API_URL = 'https://api.hubapi.com';
+const PET_OBJECT_TYPE_ID = '2-257205858';
 
 // TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
 
-// * Code for Route 1 goes here
+app.get('/get', async (req, res) => {
+    const pets = `${API_URL}/crm/objects/2026-09/${PET_OBJECT_TYPE_ID}`;
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    }
+    try {
+        const response = await axios.get(pets, {headers});
+        const data = response.data.results;
+        res.render('pets', {title: 'Pets | HubSpot APIs', data});
+    } catch (error) {
+        console.error(error);
+    }
+});
 
 // TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
 
