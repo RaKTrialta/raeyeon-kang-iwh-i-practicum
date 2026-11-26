@@ -15,28 +15,56 @@ const PET_OBJECT_TYPE_ID = '2-257205858';
 
 // TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
 
-app.get('/get', async (req, res) => {
-    const pets = `${API_URL}/crm/objects/2026-09/${PET_OBJECT_TYPE_ID}`;
+app.get('/', async (req, res) => {
+    const get_pets = `${API_URL}/crm/objects/2026-09/${PET_OBJECT_TYPE_ID}`;
     const headers = {
         Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
         'Content-Type': 'application/json'
     }
+    const params = {
+        limit: 100,
+        properties: 'pet_name,pet_species,pet_breed,pet_age'
+    };
     try {
-        const response = await axios.get(pets, {headers});
+        const response = await axios.get(get_pets, {headers, params});
         const data = response.data.results;
-        res.render('pets', {title: 'Pets | HubSpot APIs', data});
+        res.render('homepage', {title: 'Pets | HubSpot APIs', data});
     } catch (error) {
-        console.error(error);
+        console.error(error.response ? error.response.data : error.message);
+        res.status(500).send('Could not load the pets from HubSpot.');
     }
 });
 
 // TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
 
-// * Code for Route 2 goes here
+app.get('/update-cobj', (req, res) => {
+    res.render('updates', {title: 'Update Custom Object Form | Integrating With HubSpot I Practicum'});
+});
 
 // TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
 
-// * Code for Route 3 goes here
+app.post('/update-cobj', async (req, res) => {
+    const new_pet = `${API_URL}/crm/objects/2026-09/${PET_OBJECT_TYPE_ID}`;
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    }
+    const body = {
+        properties: {
+            "pet_name": req.body.name,
+            "pet_species": req.body.species,
+            "pet_breed": req.body.breed ? req.body.breed : undefined,
+            "pet_age": req.body.age
+        }
+    };
+    try {
+        await axios.post(new_pet, body, {headers});
+        res.redirect('/');
+    } catch (error) {
+        console.error(error.response ? error.response.data : error.message);
+        res.status(500).send('Could not create the pet in HubSpot.');
+    }
+});
 
 /** 
 * * This is sample code to give you a reference for how you should structure your calls. 
